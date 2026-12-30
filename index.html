@@ -40,7 +40,20 @@
 .member-grade{font-size:1rem;font-weight:680;color:var(--teal);line-height:1.3}
 @media(max-width:850px){#members-list .member-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:420px}}
 @media(max-width:360px){#members-list .member-gallery{gap:14px}.member-profile strong{font-size:1rem}}
-.course-history{max-width:100%}.course-semester{display:grid;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:30px;padding:24px 0;border-bottom:1px solid var(--line);align-items:start}.course-semester:first-child{padding-top:0}.course-semester h2{font-size:1.3rem;line-height:1.45;color:var(--navy);border-left:4px solid var(--brand-teal);padding-left:12px}.course-list{list-style:none;padding:0;margin:0;display:grid;gap:0}.course-list li{padding:9px 0}.course-list li:first-child{padding-top:1px}.course-list li+li{border-top:1px solid var(--line)}.course-name{font-weight:650;color:var(--ink)}.course-code{display:inline-block;font-weight:750;color:var(--navy);margin-right:7px;white-space:nowrap}@media(max-width:680px){.course-semester{grid-template-columns:1fr;gap:12px;padding:20px 0}.course-semester h2{font-size:1.15rem}.course-list li{padding:10px 0}}
+.course-history{max-width:100%}
+.course-year{display:grid;grid-template-columns:minmax(90px,120px) repeat(2,minmax(0,1fr));gap:24px;padding:26px 0;border-bottom:1px solid var(--line);align-items:start}
+.course-year:first-child{padding-top:0}
+.course-year h2{font-size:1.3rem;line-height:1.45;color:var(--navy);border-left:4px solid var(--brand-teal);padding-left:12px}
+.course-semester{min-width:0}
+.course-semester h3{font-size:1.08rem;line-height:1.45;color:var(--teal);font-weight:680;margin:0 0 10px}
+.course-list{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.course-list li{padding:9px 0}
+.course-list li:first-child{padding-top:1px}
+.course-list li+li{border-top:1px solid var(--line)}
+.course-name{font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+.course-code{display:inline-block;font-weight:750;color:var(--navy);margin-right:7px;white-space:nowrap}
+.course-empty{color:var(--muted);font-size:.9rem}
+@media(max-width:800px){.course-year{grid-template-columns:1fr;gap:16px;padding:20px 0}.course-year h2{font-size:1.15rem}.course-list li{padding:10px 0}}
 
 .pub-actions{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
 .pub-action,.pub-bibtex summary,.bibtex-copy{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--teal);font-size:.82rem;font-weight:700;line-height:1.4;cursor:pointer}
@@ -97,19 +110,18 @@
 <script>
 const data=JSON.parse(document.getElementById('amoi-data').textContent);const select=(id)=>document.getElementById(id);const escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const nav=select('nav'),menu=select('menu-toggle');const views=[...document.querySelectorAll('[data-view]')];const navLinks=[...nav.querySelectorAll('[data-route]')];function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}function route(){const parts=location.hash.slice(1).toLowerCase().split('/');const raw=parts[0]==='publications'?'journals':parts[0];const active=views.some(v=>v.dataset.view===raw)?raw:'home';if(active==='journals'||active==='conferences')openPublicationGroup(active,parts[1]==='domestic'?'domestic':'international');views.forEach(v=>v.hidden=v.dataset.view!==active);navLinks.forEach(a=>{const match=a.dataset.route===active;a.classList.toggle('active',match);if(match)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});closeMenu();document.title=active==='home'?'AMOI Lab | Advanced Manufacturing & Optical Instrumentation':(active==='lectures'?'Courses':active.charAt(0).toUpperCase()+active.slice(1))+' | AMOI Lab';window.scrollTo(0,0)}menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});window.addEventListener('hashchange',route);navLinks.forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});window.addEventListener('resize',()=>{if(window.innerWidth>1050)closeMenu()});
 function renderCourseHistory(){
-  const terms=new Map();
+  const years=new Map();
   for(const courses of [data.lectures,data.graduate]){
     for(const course of courses){
       for(const m of course.detail.matchAll(/\b(Spring|Fall)\s+(\d{3}\s?\d)\b/g)){
         const semester=m[1],year=Number(m[2].replace(/\s/g,''));
-        const key=year*2+(semester==='Fall'?1:0);
-        if(!terms.has(key))terms.set(key,{label:semester+' '+year,courses:[]});
-        terms.get(key).courses.push({title:course.label,code:course.code,ko:course.ko});
+        if(!years.has(year))years.set(year,{Spring:[],Fall:[]});
+        years.get(year)[semester].push({title:course.label,code:course.code});
       }
     }
   }
-  select('course-history').innerHTML=[...terms.entries()].sort((a,b)=>b[0]-a[0]).map(([,term])=>
-    `<section class="course-semester"><h2>${escapeHTML(term.label)}</h2><ul class="course-list">${term.courses.map(course=>`<li><span class="course-name"><span class="course-code">${escapeHTML(course.code)}</span> ${escapeHTML(course.title)}</span></li>`).join('')}</ul></section>`
+  select('course-history').innerHTML=[...years.entries()].sort((a,b)=>b[0]-a[0]).map(([year,terms])=>
+    `<section class="course-year" data-year="${year}" aria-labelledby="course-year-${year}"><h2 id="course-year-${year}">${year}</h2>${['Spring','Fall'].map(semester=>`<section class="course-semester" data-semester="${semester}"><h3>${semester}</h3>${terms[semester].length?`<ul class="course-list">${terms[semester].map(course=>`<li><span class="course-name"><span class="course-code">${escapeHTML(course.code)}</span> ${escapeHTML(course.title)}</span></li>`).join('')}</ul>`:'<p class="course-empty" aria-label="No courses listed">&mdash;</p>'}</section>`).join('')}</section>`
   ).join('');
 }
 function timeline(id,items){select(id).innerHTML=items.map(x=>`<li><strong>${escapeHTML(x.label)}</strong><span>${escapeHTML(x.detail)}</span></li>`).join('')}
