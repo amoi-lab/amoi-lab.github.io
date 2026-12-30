@@ -52,7 +52,7 @@
 .course-list li+li{border-top:1px solid var(--line)}
 .course-name{font-weight:650;color:var(--ink);overflow-wrap:anywhere}
 .course-code{display:inline-block;font-weight:750;color:var(--navy);margin-right:7px;white-space:nowrap}
-.course-empty{color:var(--muted);font-size:.9rem}
+@media(min-width:801px){.course-semester[data-semester="Fall"]{grid-column:3}}
 @media(max-width:800px){.course-year{grid-template-columns:1fr;gap:16px;padding:20px 0}.course-year h2{font-size:1.15rem}.course-list li{padding:10px 0}}
 
 .pub-actions{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -121,7 +121,7 @@ function renderCourseHistory(){
     }
   }
   select('course-history').innerHTML=[...years.entries()].sort((a,b)=>b[0]-a[0]).map(([year,terms])=>
-    `<section class="course-year" data-year="${year}" aria-labelledby="course-year-${year}"><h2 id="course-year-${year}">${year}</h2>${['Spring','Fall'].map(semester=>`<section class="course-semester" data-semester="${semester}"><h3>${semester}</h3>${terms[semester].length?`<ul class="course-list">${terms[semester].map(course=>`<li><span class="course-name"><span class="course-code">${escapeHTML(course.code)}</span> ${escapeHTML(course.title)}</span></li>`).join('')}</ul>`:'<p class="course-empty" aria-label="No courses listed">&mdash;</p>'}</section>`).join('')}</section>`
+    `<section class="course-year" data-year="${year}" aria-labelledby="course-year-${year}"><h2 id="course-year-${year}">${year}</h2>${['Spring','Fall'].filter(semester=>terms[semester].length).map(semester=>`<section class="course-semester" data-semester="${semester}"><h3>${semester}</h3><ul class="course-list">${terms[semester].map(course=>`<li><span class="course-name"><span class="course-code">${escapeHTML(course.code)}</span> ${escapeHTML(course.title)}</span></li>`).join('')}</ul></section>`).join('')}</section>`
   ).join('');
 }
 function timeline(id,items){select(id).innerHTML=items.map(x=>`<li><strong>${escapeHTML(x.label)}</strong><span>${escapeHTML(x.detail)}</span></li>`).join('')}
