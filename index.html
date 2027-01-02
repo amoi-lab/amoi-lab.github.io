@@ -165,7 +165,7 @@ function formatPublicationVenue(venue,category){
     formatted=escapeHTML(venue.slice(0,start))+'<strong>'+escapeHTML(venue.slice(start,end))+'</strong>'+escapeHTML(venue.slice(end));
   }
   return formatted.replace(/\[[^\[\]]+\]/g,note=>
-    journal||/\bAwards?\b|상\s*\]/i.test(note)||(category==='International Conference'&&/\[\s*Invited Talk\s*\]/i.test(note))?'<strong class="pub-award">'+note+'</strong>':note
+    journal||/\bAwards?\b|상\s*\]/i.test(note)||(category==='International Conference'&&/\[\s*Invited Talk\s*\]/i.test(note))||(category==='Domestic Conference'&&/\[\s*\uCD08\uCCAD\s*\uAC15\uC5F0\s*\]/.test(note))?'<strong class="pub-award">'+note+'</strong>':note
   );
 }
 function formatPublicationAuthors(authors){
